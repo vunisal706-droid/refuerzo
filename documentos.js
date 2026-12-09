@@ -168,7 +168,7 @@
       const al = App.alumnosDeCurso(c);
       const filas = [
         new X.TableRow({ tableHeader: true, children: [cab('ALUMNO/A', { rows: 2, size: 16 }), cab('LENGUA CASTELLANA', { span: 5, size: 17 }), cab('MATEMÁTICAS', { span: 5, size: 17 })] }),
-        new X.TableRow({ tableHeader: true, children: App.EVAL_ITEMS.map(i => celda([p([t(i.t, { bold: true, size: 14 })], { alignment: X.AlignmentType.CENTER })], { fill: 'BDD7EE', v: X.VerticalAlign.CENTER })) })
+        new X.TableRow({ tableHeader: true, children: App.EVAL_ITEMS.map(i => celda([p([t(App.textoEval(i, c, T), { bold: true, size: 14 })], { alignment: X.AlignmentType.CENTER })], { fill: 'BDD7EE', v: X.VerticalAlign.CENTER })) })
       ];
       const n = Math.max(10, al.length);
       for (let i = 0; i < n; i++) {

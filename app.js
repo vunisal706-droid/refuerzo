@@ -34,6 +34,14 @@ const EVAL_ITEMS = [
   { k: 'mat_prueba',   a: 'MAT', t: 'Prueba escrita' },
   { k: 'mat_problemas',a: 'MAT', t: 'Resolución de problemas' }
 ];
+// En 1º, primer trimestre, se evalúan sumas y restas sin llevadas
+function textoEval(i, curso, T) {
+  if (!/^mat_(sumas|restas)$/.test(i.k) || cursoKey(curso) !== '1') return i.t;
+  const op = i.k === 'mat_sumas' ? 'sumas' : 'restas';
+  if (T === 1) return 'Cálculo ' + op + ' sin llevadas';
+  if (T) return i.t;
+  return 'Cálculo ' + op + ' (1.er trim.: sin llevadas)';
+}
 const NIVELES = { C: 'Conseguido', EP: 'En proceso', NI: 'No iniciado' };
 const OTROS = [
   ['acceso', 'Formas de acceso a la información'],
@@ -616,7 +624,7 @@ function campoTri(area, k, titulo, val, delPrograma) {
 
 function fichaEval(a) {
   let h = '<p class="muted" style="margin-bottom:10px">Toca una casilla para cambiar: C → EP → NI → vacío. También puedes evaluar a todo el curso en la pestaña ✅ Evaluación.</p><div class="ev-wrap"><table class="ev"><tr><th>Trim.</th>'
-    + EVAL_ITEMS.map(i => '<th class="' + i.a + '">' + (i.a === 'LCL' ? 'L · ' : 'M · ') + esc(i.t) + '</th>').join('') + '</tr>';
+    + EVAL_ITEMS.map(i => '<th class="' + i.a + '">' + (i.a === 'LCL' ? 'L · ' : 'M · ') + esc(textoEval(i, a.curso)) + '</th>').join('') + '</tr>';
   [1, 2, 3].forEach(T => {
     const ev = (a.eval || {})['t' + T] || {};
     h += '<tr><td class="al">' + T + 'º</td>' + EVAL_ITEMS.map(i => celdaEval(fichaId, T, i, ev[i.k], a)).join('') + '</tr>';
@@ -831,7 +839,7 @@ function renderEvaluacion() {
     + '<span style="width:12px"></span><b>Trimestre:</b>' + [1, 2, 3].map(n => '<button class="sel-chip' + (n === evTrim ? ' on' : '') + '" data-evt="' + n + '">' + n + 'º</button>').join('') + '</div>'
     + '<p class="muted" style="margin-bottom:8px">Toca una casilla para cambiar: C → EP → NI → vacío.</p>'
     + '<div class="ev-wrap"><table class="ev"><tr><th rowspan="2">Alumno/a</th><th class="g LCL" colspan="5">LENGUA CASTELLANA</th><th class="g MAT" colspan="5">MATEMÁTICAS</th></tr><tr>'
-    + EVAL_ITEMS.map(i => '<th class="' + i.a + '">' + esc(i.t) + '</th>').join('') + '</tr>';
+    + EVAL_ITEMS.map(i => '<th class="' + i.a + '">' + esc(textoEval(i, evCurso, evTrim)) + '</th>').join('') + '</tr>';
   alumnosDeCurso(evCurso).forEach(a => {
     const ev = (a.eval || {})['t' + evTrim] || {};
     h += '<tr><td class="al">' + esc(a.siglas) + '</td>' + EVAL_ITEMS.map(i => celdaEval(a.id, evTrim, i, ev[i.k], a)).join('') + '</tr>';
@@ -913,10 +921,10 @@ function renderInformes() {
 // ─── Novedades (una sola vez por dispositivo) ──────────────────────
 function novedades() {
   if (window._demo) return;
-  const ID = '2026-11-19-word-unico', K = 'novedades-refuerzo';
+  const ID = '2026-12-09-sin-llevadas', K = 'novedades-refuerzo';
   try { if (localStorage.getItem(K) === ID) return; } catch (e) { return; }
   setTimeout(() => {
-    abrirModal('<h2>✨ Novedad</h2><p style="line-height:1.55">📄 Con «Todo mi alumnado» el DOC 2 y los programas salen <b>en un solo Word</b>. El DOC 2 solo rellena las áreas que están en el programa de refuerzo de cada alumno/a.</p>'
+    abrirModal('<h2>✨ Novedad</h2><p style="line-height:1.55">🔢 En la evaluación de <b>1º</b>, en el <b>primer trimestre</b>, ahora se evalúan las <b>sumas y restas sin llevadas</b>.</p>'
       + '<div class="modal-pie"><button class="btn btn-p" id="novOk">¡Entendido!</button></div>');
     $('novOk').onclick = () => { try { localStorage.setItem(K, ID); } catch (e) { } cerrarModal(); };
   }, 700);
@@ -927,7 +935,7 @@ if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.se
 
 // API para documentos.js
 window.App = {
-  get D() { return D; }, AREAS, TIPOS, EVAL_ITEMS, NIVELES, OTROS, CURSOS, PERFILES,
+  get D() { return D; }, AREAS, TIPOS, EVAL_ITEMS, textoEval, NIVELES, OTROS, CURSOS, PERFILES,
   get PERFIL() { return PERFIL; }, get DUENO() { return DUENO; }, get CURSO_AC() { return CURSO_AC; },
   alumnosOrden, alumnosDeCurso, cursosConAlumnos, quincenasOrden, sesionesDia, fechaDia, saberesDePrograma, areasDe,
   fechaCorta, fechaLarga, masDias, sinCole, cursoKey, nombreCursoAc, lista, textoSaber, toast, trimestreDe
