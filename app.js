@@ -199,7 +199,7 @@ async function entrar() {
   } catch (e) {
     if (e.code === 'auth/network-request-failed') return accError('Sin conexión. Inténtalo de nuevo.');
     if (e.code === 'auth/too-many-requests') return accError('Demasiados intentos. Espera unos minutos.');
-    return accError('El usuario IdEA no es correcto o la cuenta no está dada de alta.');
+    return accError('No se ha podido entrar. Revisa el usuario y la contraseña.');
   }
 }
 function abrirApp(p) {
@@ -220,7 +220,7 @@ function pintarSelectorMaestra() {
   sel.onchange = () => { DUENO = sel.value; conectarDatos(); toast(DUENO === PERFIL ? 'Tus datos' : 'Trabajando con los datos de ' + PERFILES[DUENO].nombre.split(' ')[0], 'ok'); };
 }
 $('perfilPill').onclick = async () => {
-  if (!await confirmar('Se cerrará la sesión y habrá que volver a entrar con el usuario IdEA.', '¿Cambiar de perfil?', 'Cambiar')) return;
+  if (!await confirmar('Se cerrará la sesión y habrá que volver a entrar con tu usuario y tu contraseña.', '¿Cambiar de perfil?', 'Cambiar')) return;
   try { await auth().signOut(); } catch (e) { }
   try { localStorage.removeItem('refuerzo-perfil'); } catch (e) { }
   location.reload();
@@ -925,10 +925,10 @@ function renderInformes() {
 // ─── Novedades (una sola vez por dispositivo) ──────────────────────
 function novedades() {
   if (window._demo) return;
-  const ID = '2026-12-16-asistencia', K = 'novedades-refuerzo';
+  const ID = '2026-12-16-clave', K = 'novedades-refuerzo';
   try { if (localStorage.getItem(K) === ID) return; } catch (e) { return; }
   setTimeout(() => {
-    abrirModal('<h2>✨ Novedad</h2><p style="line-height:1.55">📅 En <b>Hoy</b> tienes <b>qué trabajar</b>, cómo le ha ido y un cuadro para escribirlo. <b>Asiste, Ausencia y Sin cole</b> están arriba, junto a las siglas.</p>'
+    abrirModal('<h2>✨ Novedad</h2><p style="line-height:1.55">🔒 Ahora cada maestra entra con <b>su propia contraseña</b>. Se pone una sola vez y sirve también en Programas, Gestor PT, Sustituciones y ReSesiones.</p>'
       + '<div class="modal-pie"><button class="btn btn-p" id="novOk">¡Entendido!</button></div>');
     $('novOk').onclick = () => { try { localStorage.setItem(K, ID); } catch (e) { } cerrarModal(); };
   }, 700);
