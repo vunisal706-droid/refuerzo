@@ -925,10 +925,10 @@ function renderInformes() {
 // ─── Novedades (una sola vez por dispositivo) ──────────────────────
 function novedades() {
   if (window._demo) return;
-  const ID = '2026-12-16-seguimiento', K = 'novedades-refuerzo';
+  const ID = '2026-12-16-asistencia', K = 'novedades-refuerzo';
   try { if (localStorage.getItem(K) === ID) return; } catch (e) { return; }
   setTimeout(() => {
-    abrirModal('<h2>✨ Novedad</h2><p style="line-height:1.55">📅 En <b>Hoy</b> ya tienes <b>qué trabajar</b> con cada alumno/a, botones para <b>valorar cómo le ha ido</b> y un cuadro para <b>escribir lo que ha trabajado</b>. Todo queda en su ficha, en <b>📒 Seguimiento</b>.</p>'
+    abrirModal('<h2>✨ Novedad</h2><p style="line-height:1.55">📅 En <b>Hoy</b> tienes <b>qué trabajar</b>, cómo le ha ido y un cuadro para escribirlo. <b>Asiste, Ausencia y Sin cole</b> están arriba, junto a las siglas.</p>'
       + '<div class="modal-pie"><button class="btn btn-p" id="novOk">¡Entendido!</button></div>');
     $('novOk').onclick = () => { try { localStorage.setItem(K, ID); } catch (e) { } cerrarModal(); };
   }, 700);

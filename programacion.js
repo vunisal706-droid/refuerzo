@@ -280,11 +280,12 @@ function renderHoy() {
         const est = (a.asist || {})[ds] || 'asiste';
         nSes++; if (est !== 'asiste') nAus++;
         bloques += '<div class="hoy-al ' + est + '"><div class="ses-cab"><button class="hoy-sig" data-ab="' + a.id + '">' + esc(a.siglas) + '</button><span class="tipo ' + ((TIPOS[a.tipo] || {}).corto || '') + '">' + esc(a.tipo || '') + '</span></div>';
+        bloques += '<div class="row hoy-est">' + [['asiste', '✅ Asiste'], ['ausencia', '❌ Ausencia'], ['sincole', '🏫 Sin cole']]
+          .map(([k, n]) => '<button class="asis ' + k + (est === k ? ' on' : '') + '" data-as="' + a.id + '|' + k + '">' + n + '</button>').join('') + '</div>';
         areas.filter(ar => a.areas && a.areas[ar]).forEach(ar => {
           bloques += bloqueSeguimiento(a, ar, ds, hoy);
         });
-        bloques += '<div class="row hoy-est">' + [['asiste', '✅ Asiste'], ['ausencia', '❌ Ausencia'], ['sincole', '🏫 Sin cole']]
-          .map(([k, n]) => '<button class="asis ' + k + (est === k ? ' on' : '') + '" data-as="' + a.id + '|' + k + '">' + n + '</button>').join('') + '</div></div>';
+        bloques += '</div>';
       });
       bloques += '</div></div>';
     });
