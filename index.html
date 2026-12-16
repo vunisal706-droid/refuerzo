@@ -194,12 +194,31 @@ table.ev td.al{background:#fff;text-align:left;font-weight:800;font-family:'Bric
 .pf-est{min-height:36px;border-radius:9px;border:1.5px solid #9fdcb6;background:var(--ok-soft);color:var(--ok);font-weight:800}
 .pf-est.ausencia{border-color:#f2b8b8;background:var(--ni-soft)}.pf-est.sincole{border-color:#c7d2fe;background:#eef2ff}
 .hoy-curso{margin-bottom:16px}
-.hoy-lista{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(290px,1fr))}
+.hoy-lista{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(min(100%,420px),1fr))}
 .hoy-al{border:1px solid var(--border);border-radius:14px;padding:12px;background:#fff;display:flex;flex-direction:column;gap:8px}
 .hoy-al.ausencia{background:#fff5f5;border-color:#fecaca}.hoy-al.sincole{background:#f5f7ff;border-color:#c7d2fe}
 .hoy-sig{font-family:'Bricolage Grotesque';font-size:1.35rem;font-weight:800;color:var(--primary-dark);background:none;border:0;padding:0;text-decoration:underline dotted;text-underline-offset:4px}
 .hoy-saber{font-size:.92rem;line-height:1.4}
 .hoy-est{gap:6px}
+/* Seguimiento diario */
+.sg{border:1px solid var(--border);border-left:5px solid var(--lcl);border-radius:12px;padding:10px 12px;background:#fbfcff;display:flex;flex-direction:column;gap:8px}
+.sg.MAT{border-left-color:var(--mat)}
+.sg-cab{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.sg-cab .sg-ok{margin-left:auto;font-size:.78rem;font-weight:800;color:var(--ok)}
+.sg-obj{font-size:1.02rem;font-weight:800;color:var(--primary-dark);line-height:1.35}
+.sg-act{font-size:.92rem;line-height:1.4}
+.sg-ant{font-size:.84rem;background:#f1f4fa;border-radius:9px;padding:6px 9px;color:#33415c}
+.sg details{font-size:.82rem;color:var(--muted)}.sg summary{cursor:pointer;font-weight:700;min-height:24px}
+.sg-nv{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.sg-nv button{min-height:42px;border:1.5px solid var(--border);border-radius:10px;background:#fff;font-weight:800;font-size:.84rem;color:var(--muted);padding:4px}
+.sg-nv .C.on{background:var(--ok-soft);border-color:#9fdcb6;color:#17703f}.sg-nv .EP.on{background:var(--ep-soft);border-color:#f1cf7e;color:#8a5a00}.sg-nv .NI.on{background:var(--ni-soft);border-color:#f2b8b8;color:#a32c2c}
+.sg textarea.in{min-height:76px;font-size:16px}
+.sg-rep.on{background:#fff3e6;border-color:#f0b878;color:#9a4a00}
+.nv{display:inline-block;border-radius:7px;padding:2px 8px;font-weight:800;font-size:.78rem}
+.nv.C{background:var(--ok-soft);color:#17703f}.nv.EP{background:var(--ep-soft);color:#8a5a00}.nv.NI{background:var(--ni-soft);color:#a32c2c}
+.sg-fila{display:grid;grid-template-columns:92px 1fr;gap:10px;width:100%;text-align:left;border:1px solid var(--border);border-radius:12px;background:#fff;padding:10px 12px;margin-bottom:8px;color:var(--text);font-size:.92rem;line-height:1.4}
+.sg-fila:hover{border-color:var(--primary)}
+.sg-fila .tx{white-space:pre-line}
 .asis{flex:1;min-height:40px;border-radius:10px;border:1.5px solid var(--border);background:#fff;font-weight:800;font-size:.82rem;color:var(--muted)}
 .asis.asiste.on{background:var(--ok-soft);border-color:#9fdcb6;color:var(--ok)}
 .asis.ausencia.on{background:var(--ni-soft);border-color:#f2b8b8;color:var(--ni)}
@@ -597,7 +616,9 @@ table.ev td.al{background:#fff;text-align:left;font-weight:800;font-family:'Bric
 <script src="seneca.js"></script>
 <script src="documentos.js"></script>
 <script src="app.js"></script>
+<script src="objetivos.js"></script>
 <script src="programacion.js"></script>
+<script src="seguimiento.js"></script>
 <!-- DEMO -->
 <script>
 /* Modo demostración del Gestor de Refuerzo (parte 2: entrar y guía). */
@@ -616,8 +637,8 @@ table.ev td.al{background:#fff;text-align:left;font-weight:800;font-family:'Bric
     intro: 'Estás dentro del Gestor de Refuerzo con <b>7 alumnos inventados</b> de 2.º, 3.º y 4.º, con su programa ya subido. Puedes tocarlo todo y <b>descargar los informes en Word</b>: no se guarda nada. Pulsa los <b>?</b> para saber qué hace cada apartado.',
     guia: [
       { sel: nav('alumnos'), ir: () => irA('alumnos'), titulo: 'Alumnado', texto: 'Las tarjetas de tu alumnado de refuerzo, por curso, con el tipo de programa (NP, NSA o DA) y las áreas que refuerza.', como: 'Con <b>➕ Nuevo alumno/a</b> subes el programa de Séneca (Word o PDF) y la app saca sola los datos, los criterios y los saberes. También se puede crear con casillas desde el banco.' },
-      { sel: '#sec-alumnos .curso-h', contiene: '3º', ir: () => irA('alumnos'), titulo: 'La ficha de cada alumno/a', texto: 'Al tocar una tarjeta se abre su ficha: <b>Programa</b> (criterios y saberes), <b>Programación</b> (qué saber toca cada día), <b>Propuesta trimestral</b>, <b>Evaluación</b> y <b>Datos</b>.', como: 'Abre por ejemplo <b>M.C.H.</b> y mira la pestaña 🗓️ Programación: los saberes ya están repartidos por los días de refuerzo de su curso.' },
-      { sel: nav('hoy'), ir: () => irA('hoy'), titulo: 'Hoy', texto: 'Qué alumnado ves hoy y qué saber toca con cada uno, según los días de refuerzo de cada curso.', como: 'Marca <b>asiste</b>, <b>ausencia</b> o <b>sin cole</b>. Si un alumno falta, lo que tocaba pasa solo a su siguiente sesión. Con las flechas cambias de día.' },
+      { sel: '#sec-alumnos .curso-h', contiene: '3º', ir: () => irA('alumnos'), titulo: 'La ficha de cada alumno/a', texto: 'Al tocar una tarjeta se abre su ficha: <b>Programa</b> (criterios y saberes), <b>Programación</b> (qué saber toca cada día), <b>Seguimiento</b> (lo que ha trabajado y cómo le ha ido), <b>Propuesta trimestral</b>, <b>Evaluación</b> y <b>Datos</b>.', como: 'Abre por ejemplo <b>M.C.H.</b> y mira la pestaña 🗓️ Programación: los saberes ya están repartidos por los días de refuerzo de su curso.' },
+      { sel: nav('hoy'), ir: () => irA('hoy'), titulo: 'Hoy', texto: 'Qué alumnado ves hoy y <b>qué trabajar</b> con cada uno: un objetivo concreto y una actividad.', como: 'Valora cómo le ha ido y escribe lo que ha trabajado: queda en su ficha, en 📒 Seguimiento. Marca <b>asiste</b>, <b>ausencia</b> o <b>sin cole</b>. Si un alumno falta, lo que tocaba pasa solo a su siguiente sesión. Con las flechas cambias de día.' },
       { sel: nav('quincenal'), ir: () => irA('quincenal'), titulo: 'Cuadrante quincenal', texto: 'La coordinación con la tutoría: las sesiones de dos semanas con el área, los saberes y las actividades, y los acuerdos de la reunión.', como: 'Elige el curso y la quincena. Las sesiones se crean solas con los días de refuerzo; añade actividades con <b>💡</b> o escribe los acuerdos abajo. Sale como DOC 3.' },
       { sel: nav('evaluacion'), ir: () => irA('evaluacion'), titulo: 'Evaluación', texto: 'El cuadrante de evaluación por curso y trimestre: cuaderno, expresión, pruebas, cálculo y problemas, con C, EP o NI.', como: 'Toca una casilla para cambiar: C → EP → NI → vacío. Escribe las observaciones del grupo y descárgalo con <b>⬇️ DOC 4</b>.' },
       { sel: nav('banco'), ir: () => irA('banco'), titulo: 'Banco de criterios y saberes', texto: 'Lo comparte todo el equipo de refuerzo. Los criterios oficiales vienen cargados y los saberes se guardan solos con cada programa de Séneca que se sube.', como: 'Elige curso y área. Puedes añadir un saber a mano o quitar uno que no sirva.' },

@@ -227,6 +227,28 @@
     return [seccion(ch)];
   }
 
+  // ── Seguimiento diario ──────────────────────────────────────
+  function seccionesSeguimiento(id, T) {
+    const a = App.D.alumnos[id], regs = App.registrosSeg(a, T);
+    if (!regs.length) return [];
+    const NV = { C: ['Conseguido', '1F7A45'], EP: ['En proceso', 'A86B00'], NI: ['No iniciado', 'B42F2F'] };
+    const W = [1150, 1450, 5500, 1600];
+    const filas = [new X.TableRow({ tableHeader: true, children: ['Fecha', 'Área', 'Qué ha trabajado', 'Valoración'].map((x, i) => cab(x, { size: 17, w: W[i] })) })];
+    regs.forEach(r => {
+      const nv = NV[r.n] || ['', '000000'];
+      const cuerpo = (r.o ? [p([t(r.o, { bold: true, size: 18 })], { spacing: { after: 40 } })] : []).concat(String(r.t || '').trim() ? lineas(r.t, { size: 18 }) : []);
+      filas.push(new X.TableRow({ cantSplit: true, children: [
+        celda(App.fechaCorta(r.ds).slice(0, 5), { w: W[0], run: { bold: true, size: 18 } }), celda(App.AREAS[r.area].corto, { w: W[1], run: { size: 18 } }),
+        celda(cuerpo.length ? cuerpo : '', { w: W[2] }), celda([p([t(nv[0], { bold: true, size: 18, color: nv[1] })]), ...(r.rep ? [p([t('Se repite', { size: 16, italics: true })])] : [])], { w: W[3] })
+      ] }));
+    });
+    return [seccion([
+      titulo('SEGUIMIENTO DIARIO DEL REFUERZO'),
+      p([t('Alumno/a: ', { bold: true }), t(a.siglas), t('    Curso: ', { bold: true }), t(a.curso), t('    Trimestre: ', { bold: true }), t(T + 'º'), t('    Curso académico: ', { bold: true }), t(App.nombreCursoAc(App.CURSO_AC))], { alignment: X.AlignmentType.CENTER, spacing: { after: 200 } }),
+      tabla(filas, W)
+    ])];
+  }
+
   // ── Descargas ───────────────────────────────────────────────
   function bajar(b, nombre) {
     const u = URL.createObjectURL(b), a = document.createElement('a');
@@ -252,6 +274,12 @@
         bajar(b, tipo === 'doc2' ? nomDoc2(a, o.trim) : 'Programa_' + limpio(a.siglas) + '_' + limpio(a.curso) + '.docx');
         return App.toast('Descargado ✓', 'ok');
       }
+      if (tipo === 'seguimiento') {
+        const ids = o.id === '*' ? App.alumnosOrden().map(a => a.id) : [o.id], sec = ids.flatMap(x => seccionesSeguimiento(x, o.trim));
+        if (!sec.length) return App.toast('Aún no hay seguimiento apuntado en ese trimestre', 'err');
+        bajar(await blob(documento(sec)), 'Seguimiento_T' + o.trim + '_' + (o.id === '*' ? 'todo_el_alumnado' : limpio(App.D.alumnos[o.id].siglas)) + '_' + cur + '.docx');
+        return App.toast('Descargado ✓', 'ok');
+      }
       // Todo el alumnado → un único Word, cada alumno/a y área en su página
       const als = App.alumnosOrden().filter(a => App.areasDe(a).length);
       const doc2Todos = T => documento(als.flatMap(a => seccionesDoc2(a.id, T)));
@@ -269,6 +297,8 @@
           zip.file('DOC4_Evaluacion_T' + T + '_' + cur + '.docx', await blob(doc4('*', T)));
         }
         if (als.some(a => areasDoc2(a, T).length)) zip.file('DOC2_Propuestas_T' + T + '_todo_el_alumnado_' + cur + '.docx', await blob(doc2Todos(T)));
+        const seg = App.alumnosOrden().flatMap(a => seccionesSeguimiento(a.id, T));
+        if (seg.length) zip.file('Seguimiento_diario_T' + T + '_' + cur + '.docx', await blob(documento(seg)));
         for (const q of App.quincenasOrden().filter(q => meses.includes(+q.desde.slice(5, 7)))) zip.file('DOC3_Quincenas_T' + T + '/' + nomDoc3(q), await blob(doc3(q.id)));
         bajar(await zip.generateAsync({ type: 'blob' }), 'Refuerzo_T' + T + '_' + cur + '.zip');
         return App.toast('Descargado ✓', 'ok');

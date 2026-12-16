@@ -247,12 +247,12 @@ $('nav').addEventListener('click', e => {
   irA(b.dataset.s);
 });
 $('tituloApp').onclick = () => irA('alumnos');
-function irA(s) {
+function irA(s, fecha) {
   seccion = s;
   document.querySelectorAll('#nav button').forEach(b => b.classList.toggle('on', b.dataset.s === s));
   document.querySelectorAll('main > section').forEach(x => x.classList.add('oculto'));
   $('sec-' + s).classList.remove('oculto');
-  if (s === 'hoy') hoyFecha = null;
+  if (s === 'hoy') hoyFecha = fecha || null;
   renderTodo();
   window.scrollTo(0, 0);
 }
@@ -281,7 +281,9 @@ function saberesDePrograma(a, area) {
   lista(p.sueltos).forEach(s => { const k = (s.c || '') + '|' + s.t; if (!vistos.has(k)) { vistos.add(k); out.push(s); } });
   return out;
 }
-const textoSaber = s => (s.c ? s.c + '. ' : '') + s.t;
+// Los PDF de Séneca estropean el signo «distinto»: sale «= y ¿» en vez de «= y ≠»
+const arreglaSigno = t => String(t || '').replace(/signos = y ¿/g, 'signos = y ≠');
+const textoSaber = s => arreglaSigno((s.c ? s.c + '. ' : '') + s.t);
 
 // ─── ALUMNADO ──────────────────────────────────────────────────────
 function tarjetaAlumno(a) {
@@ -549,12 +551,12 @@ function renderFicha() {
     + '<div><div class="kicker">' + esc(a.curso || '') + (a.unidad ? ' · ' + esc(a.unidad) : '') + (a.tutor ? ' · Tutor/a: ' + esc(a.tutor) : '') + '</div>'
     + '<h2 class="disp" style="font-size:1.6rem">' + esc(a.siglas) + ' <span class="tipo ' + (t.corto || '') + '" style="vertical-align:middle">' + esc(a.tipo) + '</span></h2></div></div>'
     + '<div class="row">' + areasDe(a).map(k => '<span class="chip ' + k + '">' + AREAS[k].icon + ' ' + AREAS[k].corto + '</span>').join('') + '</div></div>'
-    + '<div class="subtabs">' + [['programa', '📄 Programa'], ['prog', '🗓️ Programación'], ['trimestral', '🗂️ Propuesta trimestral'], ['eval', '✅ Evaluación'], ['datos', '⚙️ Datos']].map(([k, n]) => '<button data-ft="' + k + '"' + (fichaTab === k ? ' class="on"' : '') + '>' + n + '</button>').join('') + '</div>'
+    + '<div class="subtabs">' + [['programa', '📄 Programa'], ['prog', '🗓️ Programación'], ['seg', '📒 Seguimiento'], ['trimestral', '🗂️ Propuesta trimestral'], ['eval', '✅ Evaluación'], ['datos', '⚙️ Datos']].map(([k, n]) => '<button data-ft="' + k + '"' + (fichaTab === k ? ' class="on"' : '') + '>' + n + '</button>').join('') + '</div>'
     + '<div id="fCuerpo"></div></div>';
   $('sec-ficha').innerHTML = h;
   $('fVolver').onclick = () => irA('alumnos');
   document.querySelectorAll('[data-ft]').forEach(b => b.onclick = () => { fichaTab = b.dataset.ft; renderFicha(); });
-  ({ programa: fichaPrograma, prog: fichaProgramacion, trimestral: fichaTrimestral, eval: fichaEval, datos: fichaDatos })[fichaTab](a);
+  ({ programa: fichaPrograma, prog: fichaProgramacion, seg: fichaSeguimiento, trimestral: fichaTrimestral, eval: fichaEval, datos: fichaDatos })[fichaTab](a);
 }
 
 function fichaPrograma(a) {
@@ -906,7 +908,8 @@ function renderInformes() {
     + '<div class="inf"><span class="n">DOC 3</span><h3>Cuadrante de programación quincenal</h3><p class="muted">Coordinación tutoría – refuerzo educativo.</p><select class="in" id="i3q">' + (qs.length ? qs.map(q => '<option value="' + q.id + '">' + esc(q.curso) + ' · del ' + fechaCorta(q.desde) + ' al ' + fechaCorta(masDias(q.desde, 11)) + '</option>').join('') : '<option value="">— Sin quincenas —</option>') + '</select><button class="btn btn-p" id="i3"' + (qs.length ? '' : ' disabled') + '>⬇️ Descargar</button></div>'
     + '<div class="inf"><span class="n">DOC 4</span><h3>Cuadrante de evaluación</h3><p class="muted">C / EP / NI por curso y trimestre, con observaciones.</p><select class="in" id="i4c">' + optCur + '</select><select class="in" id="i4t">' + optTri + '</select><button class="btn btn-p" id="i4">⬇️ Descargar</button></div>'
     + '<div class="inf"><span class="n">PROGRAMA</span><h3>Programa de refuerzo del alumno/a</h3><p class="muted">Resumen completo: criterios, saberes y otros aspectos.</p><select class="in" id="i5a">' + optAl + '</select><button class="btn btn-p" id="i5">⬇️ Descargar</button></div>'
-    + '<div class="inf zip"><span class="n" style="background:var(--accent)">ZIP</span><h3>Todo el trimestre en un .zip</h3><p class="muted">DOC 1, el DOC 2 de todo el alumnado en un solo Word, las quincenas del trimestre y DOC 4 de cada curso.</p><select class="in" id="izt">' + optTri + '</select><button class="btn btn-w" id="iz">📦 Descargar .zip</button></div>'
+    + '<div class="inf"><span class="n">SEGUIMIENTO</span><h3>Seguimiento diario</h3><p class="muted">Lo que ha trabajado cada día, la valoración y lo que has escrito en 📅 Hoy.</p><select class="in" id="i6a">' + optAl + '</select><select class="in" id="i6t">' + optTri + '</select><button class="btn btn-p" id="i6">⬇️ Descargar</button></div>'
+    + '<div class="inf zip"><span class="n" style="background:var(--accent)">ZIP</span><h3>Todo el trimestre en un .zip</h3><p class="muted">DOC 1, el DOC 2 de todo el alumnado en un solo Word, las quincenas del trimestre, DOC 4 de cada curso y el seguimiento diario.</p><select class="in" id="izt">' + optTri + '</select><button class="btn btn-w" id="iz">📦 Descargar .zip</button></div>'
     + '</div></div>';
   $('sec-informes').innerHTML = h;
   $('i1').onclick = () => Docs.descargar('doc1', { curso: $('i1c').value });
@@ -914,17 +917,18 @@ function renderInformes() {
   $('i3').onclick = () => $('i3q').value && Docs.descargar('doc3', { qid: $('i3q').value });
   $('i4').onclick = () => Docs.descargar('doc4', { curso: $('i4c').value, trim: +$('i4t').value });
   $('i5').onclick = () => Docs.descargar('programa', { id: $('i5a').value });
+  $('i6').onclick = () => Docs.descargar('seguimiento', { id: $('i6a').value, trim: +$('i6t').value });
   $('iz').onclick = () => Docs.descargar('zip', { trim: +$('izt').value });
-  ['i2t', 'i4t', 'izt'].forEach(x => $(x).addEventListener('change', e => infTrim = +e.target.value));
+  ['i2t', 'i4t', 'i6t', 'izt'].forEach(x => $(x).addEventListener('change', e => infTrim = +e.target.value));
 }
 
 // ─── Novedades (una sola vez por dispositivo) ──────────────────────
 function novedades() {
   if (window._demo) return;
-  const ID = '2026-12-09-sin-llevadas', K = 'novedades-refuerzo';
+  const ID = '2026-12-16-seguimiento', K = 'novedades-refuerzo';
   try { if (localStorage.getItem(K) === ID) return; } catch (e) { return; }
   setTimeout(() => {
-    abrirModal('<h2>✨ Novedad</h2><p style="line-height:1.55">🔢 En la evaluación de <b>1º</b>, en el <b>primer trimestre</b>, ahora se evalúan las <b>sumas y restas sin llevadas</b>.</p>'
+    abrirModal('<h2>✨ Novedad</h2><p style="line-height:1.55">📅 En <b>Hoy</b> ya tienes <b>qué trabajar</b> con cada alumno/a, botones para <b>valorar cómo le ha ido</b> y un cuadro para <b>escribir lo que ha trabajado</b>. Todo queda en su ficha, en <b>📒 Seguimiento</b>.</p>'
       + '<div class="modal-pie"><button class="btn btn-p" id="novOk">¡Entendido!</button></div>');
     $('novOk').onclick = () => { try { localStorage.setItem(K, ID); } catch (e) { } cerrarModal(); };
   }, 700);
@@ -938,5 +942,6 @@ window.App = {
   get D() { return D; }, AREAS, TIPOS, EVAL_ITEMS, textoEval, NIVELES, OTROS, CURSOS, PERFILES,
   get PERFIL() { return PERFIL; }, get DUENO() { return DUENO; }, get CURSO_AC() { return CURSO_AC; },
   alumnosOrden, alumnosDeCurso, cursosConAlumnos, quincenasOrden, sesionesDia, fechaDia, saberesDePrograma, areasDe,
-  fechaCorta, fechaLarga, masDias, sinCole, cursoKey, nombreCursoAc, lista, textoSaber, toast, trimestreDe
+  fechaCorta, fechaLarga, masDias, sinCole, cursoKey, nombreCursoAc, lista, textoSaber, toast, trimestreDe,
+  registrosSeg: (a, T) => registrosSeg(a, T)
 };

@@ -55,7 +55,7 @@ if (window.CalendarioCole && CalendarioCole.listo) CalendarioCole.listo.then(() 
 
 // Saberes del trimestre repartidos entre las sesiones del alumno
 function planAlumno(a, area, T) {
-  const items = lista((((a.trimestral || {})['t' + T]) || {})[area] && a.trimestral['t' + T][area].saberes);
+  const items = lista((((a.trimestral || {})['t' + T]) || {})[area] && a.trimestral['t' + T][area].saberes).map(arreglaSigno);
   const fechas = fechasSesiones(a.curso, area, T);
   const res = { porFecha: {}, pendientes: [], items, fechas };
   if (!fechas.length || !items.length) { res.pendientes = items.slice(); return res; }
@@ -68,6 +68,8 @@ function planAlumno(a, area, T) {
     if (i >= k) { res.porFecha[ds] = { repaso: true }; return; }
     j++;
     res.porFecha[ds] = { saber: items[i], idx: i, ses: j, de: tam[i] };
+    // Si la maestra marcó «repetir», el mismo objetivo vuelve en la siguiente sesión
+    if ((((a.seg || {})[ds] || {})[area] || {}).rep) { j--; return; }
     if (j >= tam[i]) { i++; j = 0; }
   });
   if (i < k) res.pendientes = items.slice(j > 0 ? i + 1 : i);
@@ -258,6 +260,7 @@ function renderHoy() {
   } else {
     const T = trimestreFecha(ds);
     let nSes = 0, nAus = 0, bloques = '';
+    const falta = ds <= hoy ? pendientesDia(ds) : 0;
     cursosConAlumnos().forEach(c => {
       if (!horarioCurso(c)) { sinHorario.push(c); return; }
       const areas = areasDelDia(c, ds); if (!areas.length) return;
@@ -278,13 +281,7 @@ function renderHoy() {
         nSes++; if (est !== 'asiste') nAus++;
         bloques += '<div class="hoy-al ' + est + '"><div class="ses-cab"><button class="hoy-sig" data-ab="' + a.id + '">' + esc(a.siglas) + '</button><span class="tipo ' + ((TIPOS[a.tipo] || {}).corto || '') + '">' + esc(a.tipo || '') + '</span></div>';
         areas.filter(ar => a.areas && a.areas[ar]).forEach(ar => {
-          const x = planAlumno(a, ar, T).porFecha[ds] || {};
-          bloques += '<div class="hoy-saber ' + ar + '"><span class="chip ' + ar + '">' + AREAS[ar].icon + ' ' + AREAS[ar].corto + '</span> ';
-          if (x.estado) bloques += '<span class="muted">Lo programado pasa a la siguiente sesión.</span>';
-          else if (x.saber) bloques += '<b>' + esc(x.saber) + '</b>' + (x.de > 1 ? ' <span class="muted">· sesión ' + x.ses + ' de ' + x.de + '</span>' : '');
-          else if (x.repaso) bloques += '<span class="muted">🔁 Repaso de lo trabajado en el trimestre.</span>';
-          else bloques += '<span class="muted">Sin saberes programados. <a href="#" data-prog="' + a.id + '">Programar</a></span>';
-          bloques += '</div>';
+          bloques += bloqueSeguimiento(a, ar, ds, hoy);
         });
         bloques += '<div class="row hoy-est">' + [['asiste', '✅ Asiste'], ['ausencia', '❌ Ausencia'], ['sincole', '🏫 Sin cole']]
           .map(([k, n]) => '<button class="asis ' + k + (est === k ? ' on' : '') + '" data-as="' + a.id + '|' + k + '">' + n + '</button>').join('') + '</div></div>';
@@ -292,7 +289,8 @@ function renderHoy() {
       bloques += '</div></div>';
     });
     if (!nSes) h += '<div class="vacio">🙌 Ningún alumno/a tiene refuerzo este día.</div>';
-    else h += '<p class="muted" style="margin-bottom:10px"><b>' + nSes + '</b> ' + (nSes === 1 ? 'alumno/a' : 'alumnos/as') + (nAus ? ' · <b style="color:var(--ni)">' + nAus + '</b> sin asistir' : '') + '</p>' + bloques;
+    else h += '<p class="muted" style="margin-bottom:10px"><b>' + nSes + '</b> ' + (nSes === 1 ? 'alumno/a' : 'alumnos/as') + (nAus ? ' · <b style="color:var(--ni)">' + nAus + '</b> sin asistir' : '')
+      + (ds <= hoy ? ' · <span id="hoyPend">' + textoPendientes(falta) + '</span>' : '') + '</p>' + bloques;
   }
   if (sinHorario.length) h += '<div class="aviso" style="margin-top:12px">Falta indicar qué días tienes refuerzo con: ' + sinHorario.map(c => '<button class="btn btn-s btn-sm" data-hor="' + c + '">⚙️ ' + c + '</button>').join(' ') + '</div>';
   h += '</div>';
@@ -309,6 +307,7 @@ function renderHoy() {
   box.querySelectorAll('[data-ab]').forEach(b => b.onclick = () => abrirFicha(b.dataset.ab, 'prog'));
   box.querySelectorAll('[data-prog]').forEach(x => x.onclick = e => { e.preventDefault(); abrirFicha(x.dataset.prog, 'prog'); });
   box.querySelectorAll('[data-hor]').forEach(b => b.onclick = () => configurarSesiones(b.dataset.hor));
+  engancharSeguimiento(box);
 }
 
 // ─── Quincena automática a partir de la programación ──────────────
