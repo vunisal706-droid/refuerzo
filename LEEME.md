@@ -13,29 +13,27 @@ No hay que tocar nada en «Dominios autorizados» de Firebase: ya está `vunisal
 
 ## 2 · Dar de alta a las tres maestras
 Consola de Firebase → proyecto **gestorpt** → Authentication → Users → **Add user**,
-igual que con el Gestor PT (correo = usuario IdEA + `@capitulaciones.local`, contraseña = el mismo usuario IdEA):
+igual que con el Gestor PT.
 
-| Maestra | Correo | Contraseña |
-|---|---|---|
-| María Rodríguez | `mrodrod323@capitulaciones.local` | `mrodrod323` |
-| Miriam | `mromrod681@capitulaciones.local` | `mromrod681` |
-| Cristina | `cmolmar422@capitulaciones.local` | `cmolmar422` |
-| Estela | `egaryeg959@capitulaciones.local` | `egaryeg959` |
+
+Los usuarios y las contraseñas no se escriben aquí, porque este repositorio es público. Están en Firebase → Authentication → Users.
 
 
 ## 3 · Añadir las reglas de Refuerzo
 Realtime Database → Reglas. **No borres lo que hay**: añade el bloque `"refuerzo"` dentro de
 `"rules"`, junto a `"gestorpe"`, `"gestorpe_encarna"`, etc. (cuidado con las comas).
 
+Los `CORREO_…` son de muestra: las reglas de verdad están en Firebase.
+
 ```json
 "refuerzo": {
-  "maria":    { ".read": "auth != null && auth.token.email == 'mrodrod323@capitulaciones.local'",    ".write": "auth != null && auth.token.email == 'mrodrod323@capitulaciones.local'" },
-  "miriam":   { ".read": "auth != null && (auth.token.email == 'mromrod681@capitulaciones.local' || auth.token.email == 'mrodrod323@capitulaciones.local')", ".write": "auth != null && (auth.token.email == 'mromrod681@capitulaciones.local' || auth.token.email == 'mrodrod323@capitulaciones.local')" },
-  "cristina": { ".read": "auth != null && (auth.token.email == 'cmolmar422@capitulaciones.local' || auth.token.email == 'mrodrod323@capitulaciones.local')", ".write": "auth != null && (auth.token.email == 'cmolmar422@capitulaciones.local' || auth.token.email == 'mrodrod323@capitulaciones.local')" },
-  "estela":   { ".read": "auth != null && (auth.token.email == 'egaryeg959@capitulaciones.local' || auth.token.email == 'mrodrod323@capitulaciones.local')", ".write": "auth != null && (auth.token.email == 'egaryeg959@capitulaciones.local' || auth.token.email == 'mrodrod323@capitulaciones.local')" },
+  "maria":    { ".read": "auth != null && auth.token.email == 'CORREO_MARIA'",    ".write": "auth != null && auth.token.email == 'CORREO_MARIA'" },
+  "miriam":   { ".read": "auth != null && (auth.token.email == 'CORREO_MIRIAM' || auth.token.email == 'CORREO_MARIA')", ".write": "auth != null && (auth.token.email == 'CORREO_MIRIAM' || auth.token.email == 'CORREO_MARIA')" },
+  "cristina": { ".read": "auth != null && (auth.token.email == 'CORREO_CRISTINA' || auth.token.email == 'CORREO_MARIA')", ".write": "auth != null && (auth.token.email == 'CORREO_CRISTINA' || auth.token.email == 'CORREO_MARIA')" },
+  "estela":   { ".read": "auth != null && (auth.token.email == 'CORREO_ESTELA' || auth.token.email == 'CORREO_MARIA')", ".write": "auth != null && (auth.token.email == 'CORREO_ESTELA' || auth.token.email == 'CORREO_MARIA')" },
   "banco": {
-    ".read":  "auth != null && (auth.token.email == 'mrodrod323@capitulaciones.local' || auth.token.email == 'mromrod681@capitulaciones.local' || auth.token.email == 'cmolmar422@capitulaciones.local' || auth.token.email == 'egaryeg959@capitulaciones.local')",
-    ".write": "auth != null && (auth.token.email == 'mrodrod323@capitulaciones.local' || auth.token.email == 'mromrod681@capitulaciones.local' || auth.token.email == 'cmolmar422@capitulaciones.local' || auth.token.email == 'egaryeg959@capitulaciones.local')"
+    ".read":  "auth != null && (auth.token.email == 'CORREO_MARIA' || auth.token.email == 'CORREO_MIRIAM' || auth.token.email == 'CORREO_CRISTINA' || auth.token.email == 'CORREO_ESTELA')",
+    ".write": "auth != null && (auth.token.email == 'CORREO_MARIA' || auth.token.email == 'CORREO_MIRIAM' || auth.token.email == 'CORREO_CRISTINA' || auth.token.email == 'CORREO_ESTELA')"
   }
 }
 ```
