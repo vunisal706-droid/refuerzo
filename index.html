@@ -203,6 +203,7 @@ table.ev td.al{background:#fff;text-align:left;font-weight:800;font-family:'Bric
 /* Seguimiento diario */
 .sg{border:1px solid var(--border);border-left:5px solid var(--lcl);border-radius:12px;padding:10px 12px;background:#fbfcff;display:flex;flex-direction:column;gap:8px}
 .sg.MAT{border-left-color:var(--mat)}
+.sg-gr{background:var(--primary-soft);margin:0 0 10px;padding:14px}.sg-gr .sg-obj{font-size:1.2rem}.sg-gr .sg-act{font-size:1rem}.sg-gr .sg-ant{background:#fff}.sg-pe{background:#fff7e6}
 .sg-cab{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
 .sg-cab .sg-ok{margin-left:auto;font-size:.78rem;font-weight:800;color:var(--ok)}
 .sg-obj{font-size:1.02rem;font-weight:800;color:var(--primary-dark);line-height:1.35}
@@ -618,6 +619,7 @@ table.ev td.al{background:#fff;text-align:left;font-weight:800;font-family:'Bric
 <script src="app.js"></script>
 <script src="objetivos.js"></script>
 <script src="programacion.js"></script>
+<script src="grupo.js"></script>
 <script src="seguimiento.js"></script>
 <!-- DEMO -->
 <script>
@@ -638,7 +640,7 @@ table.ev td.al{background:#fff;text-align:left;font-weight:800;font-family:'Bric
     guia: [
       { sel: nav('alumnos'), ir: () => irA('alumnos'), titulo: 'Alumnado', texto: 'Las tarjetas de tu alumnado de refuerzo, por curso, con el tipo de programa (NP, NSA o DA) y las áreas que refuerza.', como: 'Con <b>➕ Nuevo alumno/a</b> subes el programa de Séneca (Word o PDF) y la app saca sola los datos, los criterios y los saberes. También se puede crear con casillas desde el banco.' },
       { sel: '#sec-alumnos .curso-h', contiene: '3º', ir: () => irA('alumnos'), titulo: 'La ficha de cada alumno/a', texto: 'Al tocar una tarjeta se abre su ficha: <b>Programa</b> (criterios y saberes), <b>Programación</b> (qué saber toca cada día), <b>Seguimiento</b> (lo que ha trabajado y cómo le ha ido), <b>Propuesta trimestral</b>, <b>Evaluación</b> y <b>Datos</b>.', como: 'Abre por ejemplo <b>M.C.H.</b> y mira la pestaña 🗓️ Programación: los saberes ya están repartidos por los días de refuerzo de su curso.' },
-      { sel: nav('hoy'), ir: () => irA('hoy'), titulo: 'Hoy', texto: 'Qué alumnado ves hoy y <b>qué trabajar</b> con cada uno: un objetivo concreto y una actividad.', como: 'Valora cómo le ha ido y escribe lo que ha trabajado: queda en su ficha, en 📒 Seguimiento. Marca <b>asiste</b>, <b>ausencia</b> o <b>sin cole</b>. Si un alumno falta, lo que tocaba pasa solo a su siguiente sesión. Con las flechas cambias de día.' },
+      { sel: nav('hoy'), ir: () => irA('hoy'), titulo: 'Hoy', texto: 'Qué alumnado ves hoy y <b>qué trabajar</b>: un objetivo concreto y una actividad para todo el grupo del mismo curso y área.', como: 'Valora cómo le ha ido y escribe lo que ha trabajado: queda en su ficha, en 📒 Seguimiento. Marca <b>asiste</b>, <b>ausencia</b> o <b>sin cole</b>. Si un alumno falta, el grupo sigue y al volver la app avisa de lo que se perdió. Con las flechas cambias de día.' },
       { sel: nav('quincenal'), ir: () => irA('quincenal'), titulo: 'Cuadrante quincenal', texto: 'La coordinación con la tutoría: las sesiones de dos semanas con el área, los saberes y las actividades, y los acuerdos de la reunión.', como: 'Elige el curso y la quincena. Las sesiones se crean solas con los días de refuerzo; añade actividades con <b>💡</b> o escribe los acuerdos abajo. Sale como DOC 3.' },
       { sel: nav('evaluacion'), ir: () => irA('evaluacion'), titulo: 'Evaluación', texto: 'El cuadrante de evaluación por curso y trimestre: cuaderno, expresión, pruebas, cálculo y problemas, con C, EP o NI.', como: 'Toca una casilla para cambiar: C → EP → NI → vacío. Escribe las observaciones del grupo y descárgalo con <b>⬇️ DOC 4</b>.' },
       { sel: nav('banco'), ir: () => irA('banco'), titulo: 'Banco de criterios y saberes', texto: 'Lo comparte todo el equipo de refuerzo. Los criterios oficiales vienen cargados y los saberes se guardan solos con cada programa de Séneca que se sube.', como: 'Elige curso y área. Puedes añadir un saber a mano o quitar uno que no sirva.' },

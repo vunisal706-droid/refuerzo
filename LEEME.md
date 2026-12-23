@@ -44,5 +44,6 @@ Cada maestra solo ve su alumnado, salvo María, que puede abrir los datos de tod
 - Alumnado **solo por siglas**. Del programa de Séneca se lee el nombre únicamente para calcular las siglas; no se guarda ni la fecha de nacimiento.
 - `refuerzo/<maestra>/cursos/<2026-27>/` → alumnos, quincenas, observaciones de evaluación.
 - Seguimiento diario: `alumnos/<id>/seg/<fecha>/<LCL|MAT>` = { s: saber, o: objetivo, a: actividad, n: C/EP/NI, t: lo que escribe la maestra, rep: repetir }. No necesita reglas nuevas.
+- Sesiones en grupo (`grupo.js`, desde el 2.º trimestre de 2026-27): mismo curso y área, mismo objetivo. Los cambios de la maestra van en `config/grupo/<curso>/<fecha>/<área>`. No necesita reglas nuevas.
 - Qué trabajar cada día sale de `objetivos.js` (objetivos y actividades por ciclo, de menos a más).
 - `refuerzo/banco/` → criterios y saberes aprendidos de los programas de Séneca.

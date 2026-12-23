@@ -18,6 +18,10 @@ const ultimoReg = (a, area, ds) => registrosSeg(a).filter(r => r.area === area &
 function queToca(a, area, ds) {
   const T = trimestreFecha(ds), pl = planAlumno(a, area, T), x = pl.porFecha[ds] || {}, r = segDe(a, ds, area);
   if (x.estado) return { estado: x.estado };
+  if (pl.grupo) {
+    const e = { grupo: true, ses: x.ses, de: x.de, repaso: !!x.repaso, saber: x.saber || '', o: x.o || '', a: x.a || '' };
+    return hayReg(r) && r.o ? Object.assign(e, { propio: r.o !== e.o, saber: r.s || e.saber, o: r.o, a: r.a || '', guardado: true }) : e;
+  }
   const base = { ses: x.ses, de: x.de, repaso: !!x.repaso, saber: x.saber || '', o: '', a: '' };
   if (x.saber) {
     const l = Objetivos.para(area, x.saber, a.curso, T);
@@ -40,19 +44,25 @@ function queToca(a, area, ds) {
 
 function bloqueSeguimiento(a, area, ds, hoy) {
   const q = queToca(a, area, ds), chip = '<span class="chip ' + area + '">' + AREAS[area].icon + ' ' + AREAS[area].corto + '</span>';
+  if (q.estado && conGrupo(trimestreFecha(ds))) return '';
   if (q.estado) return '<div class="sg ' + area + '"><div class="sg-cab">' + chip + '<span class="muted">Lo programado pasa a la siguiente sesión.</span></div></div>';
   const r = segDe(a, ds, area) || {}, k = a.id + '|' + area, ant = ultimoReg(a, area, ds);
   let h = '<div class="sg ' + area + '" data-sg="' + k + '"><div class="sg-cab">' + chip
     + (q.repite ? '<span class="muted">🔁 Se repite</span>' : q.repaso ? '<span class="muted">🔁 Repaso</span>' : q.de > 1 ? '<span class="muted">sesión ' + q.ses + ' de ' + q.de + '</span>' : '') + '<span class="sg-ok">' + (hayReg(r) ? '✓ Apuntado' : '') + '</span></div>';
-  if (q.o) h += '<div class="sg-obj">🎯 ' + esc(q.o) + '</div>' + (q.a ? '<div class="sg-act">💡 ' + esc(q.a) + '</div>' : '');
+  if (q.grupo) {
+    const pe = perdidoAntes(a, area, ds);
+    if (q.propio) h += '<div class="sg-act"><b>Ese día trabajó:</b> ' + esc(q.o) + '</div>';
+    if (pe.length) h += '<div class="sg-ant sg-pe">↩️ <b>Faltó y se perdió:</b> ' + pe.map(p => esc(p.o) + ' (' + fechaCorta(p.ds).slice(0, 5) + ')').join(' · ') + '</div>';
+  } else if (q.o) h += '<div class="sg-obj">🎯 ' + esc(q.o) + '</div>' + (q.a ? '<div class="sg-act">💡 ' + esc(q.a) + '</div>' : '');
   else h += '<div class="muted">No hay nada programado. <a href="#" data-prog="' + a.id + '">Programar</a> o elige tú el objetivo.</div>';
   if (ant) h += '<div class="sg-ant"><b>El ' + fechaCorta(ant.ds).slice(0, 5) + ':</b> ' + (ant.n ? '<span class="nv ' + ant.n + '">' + NIVELES[ant.n] + '</span> ' : '') + esc(String(ant.t || '').trim() || ant.o || '') + '</div>';
-  if (q.saber) h += '<details><summary>Saber del programa</summary>' + esc(q.saber) + '</details>';
+  if (q.saber && !q.grupo) h += '<details><summary>Saber del programa</summary>' + esc(q.saber) + '</details>';
   if (ds <= hoy) {
     h += '<div class="sg-nv" role="group" aria-label="Cómo le ha ido a ' + esc(a.siglas) + ' en ' + AREAS[area].corto + '">'
       + [['C', '✅ Conseguido'], ['EP', '🟡 En proceso'], ['NI', '🔴 No iniciado']].map(([n, t]) => '<button type="button" class="' + n + (r.n === n ? ' on' : '') + '" aria-pressed="' + (r.n === n) + '" data-sgn="' + n + '">' + t + '</button>').join('') + '</div>'
       + '<textarea class="in" data-sgt rows="3" maxlength="1500" aria-label="Qué ha trabajado hoy ' + esc(a.siglas) + ' en ' + AREAS[area].corto + '" placeholder="¿Qué ha trabajado hoy? ¿Cómo lo ha hecho?">' + esc(r.t || '') + '</textarea>';
   }
+  if (q.grupo) return h + (ds <= hoy && compisIguales(a, area, ds).length ? '<div class="row"><button type="button" class="btn btn-s btn-sm" data-sgg title="Copia el texto a quienes lo tienen en blanco">👥 Copiar al grupo</button></div>' : '') + '</div>';
   h += '<div class="row">' + (ds <= hoy && q.o ? '<button type="button" class="btn btn-s btn-sm" data-sgu>✍️ Usar lo propuesto</button>' : '')
     + '<button type="button" class="btn btn-s btn-sm" data-sgc>🔄 Cambiar objetivo</button>'
     + (ds <= hoy && !q.repaso && q.saber ? '<button type="button" class="btn btn-s btn-sm sg-rep' + (r.rep ? ' on' : '') + '" aria-pressed="' + !!r.rep + '" data-sgr title="El mismo objetivo vuelve a salir en la siguiente sesión">🔁 Repetir otro día</button>' : '')
@@ -123,7 +133,8 @@ function engancharSeguimiento(box) {
       ta.value = (ta.value.trim() ? ta.value.trim() + '\n' : '') + t;
       guardarSeg(id, area, ds, { t: ta.value }); marca(); ta.focus();
     };
-    el.querySelector('[data-sgc]').onclick = () => { ya(); cambiarObjetivo(id, area, ds); };
+    const cb = el.querySelector('[data-sgc]');
+    if (cb) cb.onclick = () => { ya(); cambiarObjetivo(id, area, ds); };
     const rp = el.querySelector('[data-sgr]');
     if (rp) rp.onclick = () => {
       ya();

@@ -131,8 +131,9 @@ let seccion = 'alumnos', fichaId = null, fichaTab = 'programa';
 // Los cambios hechos aquí ya están pintados: el eco de Firebase no vuelve a pintar
 // la pantalla (así no se pierden toques rápidos ni el foco).
 let ultimoLocal = 0;
-const guardar = (ruta, val) => { ultimoLocal = Date.now(); return db.ref(ruta).set(val).catch(errGuardar); };
-const actualizar = obj => { ultimoLocal = Date.now(); return db.ref().update(obj).catch(errGuardar); };
+const _memoGrupo = new Map();   // planes de grupo ya calculados (grupo.js)
+const guardar = (ruta, val) => { _memoGrupo.clear(); ultimoLocal = Date.now(); return db.ref(ruta).set(val).catch(errGuardar); };
+const actualizar = obj => { _memoGrupo.clear(); ultimoLocal = Date.now(); return db.ref().update(obj).catch(errGuardar); };
 function errGuardar(e) { toast('No se pudo guardar: ' + (e && e.message ? e.message : 'sin conexión'), 'err'); }
 
 function cacheKey() { return 'refuerzo-cache-' + DUENO + '-' + CURSO_AC; }
@@ -151,6 +152,7 @@ function conectarDatos() {
   refBase.on('value', s => {
     const v = s.val() || {};
     D = { alumnos: v.alumnos || {}, quincenas: v.quincenas || {}, evalObs: v.evalObs || {}, config: v.config || {} };
+    _memoGrupo.clear(); if (typeof ponerHorarioCentro === 'function') ponerHorarioCentro();
     cachear();
     clearTimeout(conectarDatos._t);
     if (Date.now() - ultimoLocal > 800) renderSuave();
@@ -925,10 +927,10 @@ function renderInformes() {
 // ─── Novedades (una sola vez por dispositivo) ──────────────────────
 function novedades() {
   if (window._demo) return;
-  const ID = '2026-12-16-clave', K = 'novedades-refuerzo';
+  const ID = '2026-12-23-grupo', K = 'novedades-refuerzo';
   try { if (localStorage.getItem(K) === ID) return; } catch (e) { return; }
   setTimeout(() => {
-    abrirModal('<h2>✨ Novedad</h2><p style="line-height:1.55">🔒 Ahora cada maestra entra con <b>su propia contraseña</b>. Se pone una sola vez y sirve también en Programas, Gestor PT, Sustituciones y ReSesiones.</p>'
+    abrirModal('<h2>✨ Novedad</h2><p style="line-height:1.55">👥 En <b>Hoy</b>, el alumnado del mismo curso y área trabaja ahora <b>lo mismo</b>: un objetivo y una actividad para todo el grupo. Cómo le ha ido se sigue apuntando a cada uno.</p>'
       + '<div class="modal-pie"><button class="btn btn-p" id="novOk">¡Entendido!</button></div>');
     $('novOk').onclick = () => { try { localStorage.setItem(K, ID); } catch (e) { } cerrarModal(); };
   }, 700);

@@ -55,6 +55,7 @@ if (window.CalendarioCole && CalendarioCole.listo) CalendarioCole.listo.then(() 
 
 // Saberes del trimestre repartidos entre las sesiones del alumno
 function planAlumno(a, area, T) {
+  if (conGrupo(T)) return planEnGrupo(a, area, T);
   const items = lista((((a.trimestral || {})['t' + T]) || {})[area] && a.trimestral['t' + T][area].saberes).map(arreglaSigno);
   const fechas = fechasSesiones(a.curso, area, T);
   const res = { porFecha: {}, pendientes: [], items, fechas };
@@ -181,15 +182,17 @@ function fichaProgramacion(a) {
     const pl = planAlumno(a, area, progTrim);
     html += '<div class="area-box ' + area + '"><h3>' + AREAS[area].icon + ' ' + esc(AREAS[area].corto) + ' · ' + progTrim + 'º trimestre <span class="muted" style="font-weight:600">(' + pl.fechas.length + ' sesiones · ' + pl.items.length + ' saberes)</span></h3>';
     if (!pl.fechas.length) html += '<div class="vacio">' + esc(c) + ' no tiene sesiones de ' + AREAS[area].corto + ' este trimestre. Revísalo en ⚙️ Cambiar.</div>';
-    else if (!pl.items.length) html += '<div class="vacio">No hay saberes asignados a este trimestre. Elige el modo de arriba.</div>';
+    else if (!(pl.grupo ? pl.hay : pl.items.length)) html += '<div class="vacio">No hay saberes asignados a este trimestre. Elige el modo de arriba.</div>';
     else {
+      if (pl.grupo) html += '<p class="muted" style="margin-bottom:8px">👥 Es el plan del grupo de ' + esc(c) + ': todos trabajan lo mismo cada día.</p>';
       html += '<div class="prog-lista">';
       pl.fechas.forEach(ds => {
         const x = pl.porFecha[ds] || {};
         const est = x.estado || 'asiste';
         html += '<div class="prog-fila' + (ds === hoy ? ' hoy' : '') + (x.estado ? ' ' + x.estado : '') + (ds < hoy ? ' pasada' : '') + '">'
           + '<span class="pf-fecha">' + DIA[new Date(ds + 'T12:00').getDay()].slice(0, 3) + ' ' + fechaCorta(ds).slice(0, 5) + '</span>'
-          + '<span class="pf-txt">' + (x.estado ? (x.estado === 'ausencia' ? '❌ Ausencia' : '🏫 Sin cole') + ' · pasa a la siguiente sesión'
+          + '<span class="pf-txt">' + (x.estado ? (x.estado === 'ausencia' ? '❌ Ausencia' : '🏫 Sin cole') + (pl.grupo ? (x.o ? ' · se perdió: ' + esc(x.o) : '') : ' · pasa a la siguiente sesión')
+            : pl.grupo ? (x.sinSesion ? '<span class="muted">No hubo sesión</span>' : (x.repaso || x.repite ? '🔁 ' : '') + esc(x.o || '—'))
             : x.repaso ? '<span class="muted">🔁 Repaso / refuerzo de lo trabajado</span>'
               : esc(x.saber) + (x.de > 1 ? ' <span class="muted">(' + x.ses + '/' + x.de + ')</span>' : '')) + '</span>'
           + '<button class="pf-est ' + est + '" data-pa="' + ds + '" title="Cambiar asistencia">' + ({ asiste: '✓', ausencia: '❌', sincole: '🏫' })[est] + '</button></div>';
@@ -260,10 +263,12 @@ function renderHoy() {
   } else {
     const T = trimestreFecha(ds);
     let nSes = 0, nAus = 0, bloques = '';
+    const sesiones = [], vistos = new Set();
     const falta = ds <= hoy ? pendientesDia(ds) : 0;
     cursosConAlumnos().forEach(c => {
       if (!horarioCurso(c)) { sinHorario.push(c); return; }
       const areas = areasDelDia(c, ds); if (!areas.length) return;
+      if (conGrupo(T)) { areas.forEach(ar => sesiones.push({ c, ar, hora: horaSesion(c, ds, ar) })); return; }
       const alus = alumnosDeCurso(c).filter(a => areas.some(ar => a.areas && a.areas[ar]));
       if (!alus.length) return;
       const q = quincenaDeFecha(c, ds);
@@ -289,6 +294,28 @@ function renderHoy() {
       });
       bloques += '</div></div>';
     });
+    // Sesiones en grupo, por orden de hora
+    sesiones.sort((x, y) => minutoInicio(x.hora) - minutoInicio(y.hora)).forEach(({ c, ar, hora }) => {
+      const alus = grupoDe(c, ar); if (!alus.length) return;
+      const q = quincenaDeFecha(c, ds);
+      let act = '';
+      if (q) {
+        const d = Math.round((new Date(ds + 'T12:00') - new Date(q.desde + 'T12:00')) / 864e5);
+        act = sesionesDia(q, String(d >= 7 ? d - 2 : d)).filter(s => areasSesion(s).includes(ar)).map(s => s.actividades).filter(Boolean).join('\n');
+      }
+      bloques += '<div class="hoy-curso"><div class="ses-cab"><span class="disp" style="font-size:1.2rem">' + esc(c) + '</span><span class="chip ' + ar + '">' + AREAS[ar].icon + ' ' + AREAS[ar].corto + '</span>' + (hora ? '<b class="muted">🕐 ' + hora + '</b>' : '') + '</div>'
+        + bloqueGrupo(c, ar, ds, hoy)
+        + (act ? '<p class="muted" style="margin:0 0 8px"><b>📝 Tus actividades (quincenal):</b> ' + esc(act).replace(/\n/g, ' · ') + '</p>' : '') + '<div class="hoy-lista">';
+      alus.forEach(a => {
+        const est = (a.asist || {})[ds] || 'asiste';
+        if (!vistos.has(a.id)) { vistos.add(a.id); nSes++; if (est !== 'asiste') nAus++; }
+        bloques += '<div class="hoy-al ' + est + '"><div class="ses-cab"><button class="hoy-sig" data-ab="' + a.id + '">' + esc(a.siglas) + '</button><span class="tipo ' + ((TIPOS[a.tipo] || {}).corto || '') + '">' + esc(a.tipo || '') + '</span></div>'
+          + '<div class="row hoy-est">' + [['asiste', '✅ Asiste'], ['ausencia', '❌ Ausencia'], ['sincole', '🏫 Sin cole']]
+            .map(([k, n]) => '<button class="asis ' + k + (est === k ? ' on' : '') + '" data-as="' + a.id + '|' + k + '">' + n + '</button>').join('') + '</div>'
+          + bloqueSeguimiento(a, ar, ds, hoy) + '</div>';
+      });
+      bloques += '</div></div>';
+    });
     if (!nSes) h += '<div class="vacio">🙌 Ningún alumno/a tiene refuerzo este día.</div>';
     else h += '<p class="muted" style="margin-bottom:10px"><b>' + nSes + '</b> ' + (nSes === 1 ? 'alumno/a' : 'alumnos/as') + (nAus ? ' · <b style="color:var(--ni)">' + nAus + '</b> sin asistir' : '')
       + (ds <= hoy ? ' · <span id="hoyPend">' + textoPendientes(falta) + '</span>' : '') + '</p>' + bloques;
@@ -302,13 +329,13 @@ function renderHoy() {
   box.querySelectorAll('[data-as]').forEach(b => b.onclick = () => {
     const [id, k] = b.dataset.as.split('|');
     marcarAsistencia(id, window._hoyDs, k);
-    toast(D.alumnos[id].siglas + ': ' + ({ asiste: 'asiste ✓', ausencia: 'ausencia ✓ · la programación se recoloca', sincole: 'sin cole ✓ · la programación se recoloca' })[k], 'ok');
+    toast(D.alumnos[id].siglas + ': ' + ({ asiste: 'asiste ✓', ausencia: 'ausencia ✓', sincole: 'sin cole ✓' })[k], 'ok');
     renderHoy();
   });
   box.querySelectorAll('[data-ab]').forEach(b => b.onclick = () => abrirFicha(b.dataset.ab, 'prog'));
   box.querySelectorAll('[data-prog]').forEach(x => x.onclick = e => { e.preventDefault(); abrirFicha(x.dataset.prog, 'prog'); });
   box.querySelectorAll('[data-hor]').forEach(b => b.onclick = () => configurarSesiones(b.dataset.hor));
-  engancharSeguimiento(box);
+  engancharSeguimiento(box); engancharGrupo(box);
 }
 
 // ─── Quincena automática a partir de la programación ──────────────
@@ -321,6 +348,7 @@ function alumnosSesion(q, s) {
 }
 function saberesAuto(q, d, s) {
   const ds = fechaDia(q, d), T = trimestreFecha(ds), porSaber = new Map();
+  if (conGrupo(T)) return areasSesion(s).map(ar => (planGrupo(q.curso, ar, T).porFecha[ds] || {})).filter(x => x.o).map(x => '• ' + x.o + (x.saber ? '\n  (' + x.saber + ')' : '')).join('\n');
   alumnosSesion(q, s).forEach(id => {
     const a = D.alumnos[id];
     areasSesion(s).forEach(ar => {
@@ -375,7 +403,12 @@ function sesionResuelta(q, d, s) {
   const r = Object.assign({}, s);
   r.alumnos = Object.fromEntries(alumnosSesion(q, s).map(id => [id, true]));
   if (!(s.saberes || '').trim()) { r.saberes = saberesAuto(q, String(d), s); r._auto = true; }
-  if (!(s.actividades || '').trim()) { const t = planActividades(q)[d + '|' + s.sid]; if (t) { r.actividades = t; r._autoAct = true; } }
+  if (!(s.actividades || '').trim() && conGrupo(trimestreFecha(fechaDia(q, String(d))))) {
+    // La misma actividad que sale en Hoy
+    const ds = fechaDia(q, String(d)), t = areasSesion(s).map(ar => (planGrupo(q.curso, ar, trimestreFecha(ds)).porFecha[ds] || {}).a).filter(Boolean).map(x => '• ' + x).join('\n');
+    if (t) { r.actividades = t; r._autoAct = true; }
+  }
+  if (!(r.actividades || '').trim()) { const t = planActividades(q)[d + '|' + s.sid]; if (t) { r.actividades = t; r._autoAct = true; } }
   return r;
 }
 // Crea una vez las sesiones de los días de refuerzo que estén vacíos
